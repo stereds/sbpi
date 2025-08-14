@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Storyblok Plugin (Plain JS)</title>
+  <script src="https://unpkg.com/@storyblok/field-plugin"></script>
+</head>
+<body>
+  <label for="input">Your ID:</label>
+  <input type="text" id="input" />
+
+  <label for="dropdown">Options:</label>
+  <select id="dropdown"></select>
+
+  <script>
+    let plugin = null;
+
+    Storyblok.pluginInit().then((initializedPlugin) => {
+      plugin = initializedPlugin;
+
+      const input = document.getElementById('input');
+      const dropdown = document.getElementById('dropdown');
+
+      // Set initial value from model
+      input.value = plugin.model || '';
+
+      input.addEventListener('input', () => {
+        const value = input.value;
+        plugin.setValue(value);
+
+        // Example: Fetch config blok by ID
+        fetch(`https://api.storyblok.com/v2/cdn/stories/config?token=7dZsDISmypmED52as52NeQtt`)
+          .then((res) => res.json())
+          .then((data) => {
+            const configs = data.story.content.configs;
+            const found = configs.find((cfg) => cfg.id === value);
+            dropdown.innerHTML = '';
+
+            if (found) {
+              found.options.forEach((opt) => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                dropdown.appendChild(option);
+              });
+            }
+          });
+      });
+
+      plugin.setHeight(200);
+    });
+  </script>
+</body>
+</html>
